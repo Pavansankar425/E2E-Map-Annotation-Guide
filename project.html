@@ -1,0 +1,1191 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>E2E Map Annotation Training Guide</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f1f5f9;
+    color: #1e293b;
+}
+
+header {
+    background: linear-gradient(120deg, #102a43, #176b87);
+    color: white;
+    padding: 30px 20px;
+    text-align: center;
+}
+
+header h1 {
+    margin-bottom: 10px;
+}
+
+header p {
+    color: #dbeafe;
+}
+
+.container {
+    max-width: 1250px;
+    margin: auto;
+    padding: 20px;
+}
+
+.search {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 16px;
+    margin-bottom: 20px;
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 20px;
+}
+
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.topic-btn {
+    background: white;
+    border: 1px solid #dbe3ec;
+    border-radius: 8px;
+    padding: 13px;
+    text-align: left;
+    font-size: 14px;
+    cursor: pointer;
+    color: #334155;
+    transition: .2s;
+}
+
+.topic-btn:hover,
+.topic-btn.active {
+    background: #176b87;
+    color: white;
+    border-color: #176b87;
+}
+
+.content {
+    background: white;
+    border-radius: 12px;
+    padding: 28px;
+    min-height: 500px;
+    box-shadow: 0 3px 12px #0000000a;
+}
+
+.topic {
+    display: none;
+}
+
+.topic.active {
+    display: block;
+}
+
+h2 {
+    color: #155e75;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 12px;
+}
+
+h3 {
+    color: #176b87;
+    margin: 20px 0 10px;
+}
+
+p {
+    line-height: 1.7;
+    margin: 10px 0;
+}
+
+ul, ol {
+    margin: 10px 0 15px 22px;
+    line-height: 1.9;
+}
+
+.card {
+    background: #f0f9ff;
+    border-left: 4px solid #0284c7;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+
+.warning {
+    background: #fff7ed;
+    border-left: 4px solid #f97316;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+
+.success {
+    background: #f0fdf4;
+    border-left: 4px solid #16a34a;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 6px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 15px 0;
+}
+
+th, td {
+    padding: 12px;
+    border: 1px solid #dbe3ec;
+    text-align: left;
+    line-height: 1.5;
+}
+
+th {
+    background: #e0f2fe;
+}
+
+code {
+    background: #e2e8f0;
+    padding: 3px 6px;
+    border-radius: 4px;
+}
+
+pre {
+    background: #102a43;
+    color: #e0f2fe;
+    padding: 18px;
+    overflow-x: auto;
+    border-radius: 8px;
+    line-height: 1.6;
+    margin: 15px 0;
+}
+
+.next {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 30px;
+    gap: 10px;
+}
+
+.next button {
+    background: #176b87;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 11px 20px;
+    cursor: pointer;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #64748b;
+}
+
+@media(max-width: 750px) {
+    .layout {
+        grid-template-columns: 1fr;
+    }
+
+    .sidebar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .content {
+        padding: 18px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>E2E MAP ANNOTATION</h1>
+    <p>Complete Training Guide | Based on E2E Map Annotation Guidelines V1</p>
+</header>
+
+<div class="container">
+
+<input
+    type="text"
+    id="search"
+    class="search"
+    placeholder="Search topics... (RoadLine, RoadEdge, Crosswalk...)"
+>
+
+<div class="layout">
+
+<nav class="sidebar" id="sidebar">
+
+<button class="topic-btn active" data-topic="intro">
+01. Project Introduction
+</button>
+
+<button class="topic-btn" data-topic="general">
+02. General Annotation Rules
+</button>
+
+<button class="topic-btn" data-topic="geometry">
+03. 3D Geometry Types
+</button>
+
+<button class="topic-btn" data-topic="roadline">
+04. RoadLine
+</button>
+
+<button class="topic-btn" data-topic="roadedge">
+05. RoadEdge
+</button>
+
+<button class="topic-btn" data-topic="crosswalk">
+06. Crosswalk
+</button>
+
+<button class="topic-btn" data-topic="speedbump">
+07. SpeedBump
+</button>
+
+<button class="topic-btn" data-topic="stopsign">
+08. StopSign
+</button>
+
+<button class="topic-btn" data-topic="stopline">
+09. StopLine
+</button>
+
+<button class="topic-btn" data-topic="segmentation">
+10. Object Segmentation
+</button>
+
+<button class="topic-btn" data-topic="mistakes">
+11. Common Mistakes
+</button>
+
+<button class="topic-btn" data-topic="format">
+12. Annotation Output Format
+</button>
+
+<button class="topic-btn" data-topic="checklist">
+13. Final Checklist
+</button>
+
+<button class="topic-btn" data-topic="software">
+14. Annotation Software
+</button>
+
+</nav>
+
+<main class="content">
+
+<!-- INTRODUCTION -->
+
+<section class="topic active" id="intro">
+
+<h2>01. Project Introduction</h2>
+
+<p>
+E2E Map Annotation is an HD Map annotation project.
+The objective is to identify and annotate physical road
+features using a stitched 3D LiDAR point cloud.
+</p>
+
+<div class="card">
+<b>In simple words:</b>
+<br>
+You will see a 3D representation of the road.
+Your job is to identify road markings, road boundaries,
+crosswalks, speed breakers, stop signs and stop lines.
+</div>
+
+<h3>What is the main objective?</h3>
+
+<ul>
+<li>Identify all supported physical road features.</li>
+<li>Annotate their actual 3D locations.</li>
+<li>Maintain accurate geometry.</li>
+<li>Assign the correct object type and attributes.</li>
+<li>Create a complete physical representation of the road.</li>
+</ul>
+
+<h3>Which data should be used?</h3>
+
+<ul>
+<li>Stitched LiDAR point cloud.</li>
+<li>Complete accumulated 3D point cloud.</li>
+<li>Supporting sensor data where available for classification.</li>
+</ul>
+
+<div class="warning">
+<b>Important:</b>
+The annotation must be performed on the complete stitched
+point cloud, not independently on individual LiDAR frames.
+</div>
+
+<h3>What is outside Version 1 scope?</h3>
+
+<p>
+Logical lane-network information such as lane paths,
+travel direction, connectivity and neighbouring lanes
+is handled separately in a later annotation stage.
+</p>
+
+</section>
+
+<!-- GENERAL RULES -->
+
+<section class="topic" id="general">
+
+<h2>02. General Annotation Rules</h2>
+
+<h3>Where should you annotate?</h3>
+
+<ul>
+<li>Roads in the ego vehicle direction.</li>
+<li>Opposite-direction roads.</li>
+<li>Intersections.</li>
+<li>Ramps and exits.</li>
+<li>Merge and split regions.</li>
+<li>Road medians and traffic islands.</li>
+<li>Parking areas.</li>
+<li>Other visible supported road structures.</li>
+</ul>
+
+<h3>Important rules</h3>
+
+<div class="success">
+<b>Rule 1:</b> Annotate all supported physical features
+visible or reliably recoverable in the stitched point cloud.
+</div>
+
+<div class="success">
+<b>Rule 2:</b> Each object must have a unique feature ID.
+</div>
+
+<div class="success">
+<b>Rule 3:</b> Different physical objects must be annotated separately.
+</div>
+
+<div class="warning">
+<b>Rule 4:</b> Never create imaginary road geometry.
+Do not extend lines or boundaries based only on assumptions.
+</div>
+
+<h3>Point placement</h3>
+
+<ul>
+<li>Use sufficient points to capture curves.</li>
+<li>Capture corners and elevation changes.</li>
+<li>Avoid duplicate consecutive points.</li>
+<li>Avoid unnecessary points on straight sections.</li>
+<li>Do not place geometry away from the actual physical feature.</li>
+</ul>
+
+</section>
+
+<!-- GEOMETRY -->
+
+<section class="topic" id="geometry">
+
+<h2>03. 3D Geometry Types</h2>
+
+<p>There are three main geometry representations in this project.</p>
+
+<table>
+<tr>
+<th>Geometry</th>
+<th>Meaning</th>
+<th>Objects</th>
+</tr>
+
+<tr>
+<td>3D Polyline</td>
+<td>A connected sequence of 3D points forming a line.</td>
+<td>RoadLine, RoadEdge, StopLine</td>
+</tr>
+
+<tr>
+<td>3D Polygon</td>
+<td>A closed boundary covering an actual physical area.</td>
+<td>Crosswalk, SpeedBump</td>
+</tr>
+
+<tr>
+<td>3D Point</td>
+<td>One point representing the physical location.</td>
+<td>StopSign</td>
+</tr>
+</table>
+
+<h3>What is a Polyline?</h3>
+<p>
+Connect multiple points along the centre of a road marking
+or along the road-facing boundary.
+</p>
+
+<h3>What is a Polygon?</h3>
+<p>
+Connect points around the complete physical area.
+The first and last points must match to close the polygon.
+</p>
+
+<h3>What is a Point?</h3>
+<p>
+Place one 3D point at the required physical location
+of the object.
+</p>
+
+<div class="card">
+<b>Coordinate format:</b>
+<pre>[x, y, z]</pre>
+Coordinates are represented in metres in the sequence's
+defined 3D coordinate system.
+</div>
+
+</section>
+
+<!-- ROADLINE -->
+
+<section class="topic" id="roadline">
+
+<h2>04. RoadLine Annotation</h2>
+
+<p>
+A RoadLine represents a physical painted linear marking
+on the road surface.
+</p>
+
+<h3>What should you annotate?</h3>
+
+<ul>
+<li>Solid white lines.</li>
+<li>Solid yellow lines.</li>
+<li>Dashed white lines.</li>
+<li>Dashed yellow lines.</li>
+<li>Double solid lines.</li>
+<li>Parking-space boundary lines.</li>
+<li>Other supported painted linear markings.</li>
+</ul>
+
+<h3>RoadLine Types</h3>
+
+<table>
+<tr><th>Type</th><th>Explanation</th></tr>
+<tr><td>SOLID</td><td>Continuous painted line without intentional repeated gaps.</td></tr>
+<tr><td>DASHED</td><td>Repeated painted segments with intentional gaps.</td></tr>
+<tr><td>PARKING_LINE</td><td>Longitudinal boundary of marked parking spaces.</td></tr>
+<tr><td>UNKNOWN</td><td>Physical RoadLine exists but its type cannot be reliably identified.</td></tr>
+</table>
+
+<h3>RoadLine Colours</h3>
+
+<table>
+<tr><th>Colour</th><th>Explanation</th></tr>
+<tr><td>WHITE</td><td>White painted marking.</td></tr>
+<tr><td>YELLOW</td><td>Yellow painted marking.</td></tr>
+<tr><td>RED</td><td>Red painted marking.</td></tr>
+<tr><td>BLUE</td><td>Blue painted marking.</td></tr>
+<tr><td>GREEN</td><td>Green painted marking.</td></tr>
+<tr><td>NO_COLOR</td><td>No meaningful painted colour applies.</td></tr>
+<tr><td>UNKNOWN</td><td>Colour exists but cannot be reliably identified.</td></tr>
+</table>
+
+<h3>How should you annotate?</h3>
+
+<ol>
+<li>Identify the physical painted marking.</li>
+<li>Draw a 3D polyline along its centre.</li>
+<li>Assign the correct line_type.</li>
+<li>Assign the correct line_color.</li>
+<li>Give the object a unique ID.</li>
+</ol>
+
+<h3>Important RoadLine Rules</h3>
+
+<div class="card">
+<b>Dashed lines:</b>
+A complete sequence of dashes is one DASHED RoadLine.
+Do not create separate IDs for every dash.
+</div>
+
+<div class="card">
+<b>Double lines:</b>
+Two physically distinct parallel lines require two separate
+RoadLine objects.
+</div>
+
+<div class="card">
+<b>Solid beside dashed:</b>
+Annotate them as two separate objects.
+</div>
+
+<div class="card">
+<b>Faded lines:</b>
+Small paint gaps do not automatically make a SOLID line DASHED.
+</div>
+
+<div class="warning">
+<b>Do not annotate as RoadLine:</b>
+Painted arrows, road text, individual symbols and isolated
+pavement reflectors unless explicitly supported by the schema.
+</div>
+
+</section>
+
+<!-- ROADEDGE -->
+
+<section class="topic" id="roadedge">
+
+<h2>05. RoadEdge Annotation</h2>
+
+<p>
+RoadEdge represents the physical or structural boundary
+of the road surface.
+</p>
+
+<h3>What should you annotate?</h3>
+
+<table>
+<tr><th>Type</th><th>What to identify</th></tr>
+<tr><td>CURB</td><td>Constructed curb adjoining the road.</td></tr>
+<tr><td>PAVEMENT_EDGE</td><td>End of paved road where no supported structural boundary exists.</td></tr>
+<tr><td>MEDIAN</td><td>Road-facing boundary of a raised median or traffic island.</td></tr>
+<tr><td>BARRIER</td><td>Concrete barrier, K-rail or Jersey barrier.</td></tr>
+<tr><td>GUARDRAIL</td><td>Continuous roadside guardrail.</td></tr>
+<tr><td>UNKNOWN</td><td>Physical road boundary exists but type is unclear.</td></tr>
+</table>
+
+<h3>How should you annotate?</h3>
+
+<ol>
+<li>Identify the physical road boundary.</li>
+<li>Follow the road-facing edge.</li>
+<li>Draw a 3D polyline.</li>
+<li>Assign the correct RoadEdge type.</li>
+<li>Create a unique ID.</li>
+</ol>
+
+<h3>Important Rules</h3>
+
+<div class="card">
+<b>CURB:</b>
+Raised, lowered, rolled and mountable curbs remain CURB
+when the same physical curb continues.
+</div>
+
+<div class="card">
+<b>PAVEMENT_EDGE:</b>
+Use where the paved surface ends directly into gravel,
+dirt, grass or an unpaved shoulder without a supported
+structural boundary.
+</div>
+
+<div class="card">
+<b>MEDIAN:</b>
+Annotate both road-facing sides independently.
+Do not draw one line through the centre of the median.
+</div>
+
+<div class="card">
+<b>BARRIER and GUARDRAIL:</b>
+Follow the road-facing side of the physical structure.
+</div>
+
+<div class="warning">
+Do not assume a RoadEdge simply because a nearby RoadLine
+or an opposite-side curb exists.
+</div>
+
+</section>
+
+<!-- CROSSWALK -->
+
+<section class="topic" id="crosswalk">
+
+<h2>06. Crosswalk Annotation</h2>
+
+<p>
+A Crosswalk represents the complete physically marked
+pedestrian-crossing region.
+</p>
+
+<h3>What should you annotate?</h3>
+
+<ul>
+<li>Zebra crossings.</li>
+<li>Striped pedestrian crossings.</li>
+<li>Other physically identifiable marked crossings.</li>
+</ul>
+
+<h3>How should you annotate?</h3>
+
+<ol>
+<li>Identify the complete crossing.</li>
+<li>Find its outer physical boundary.</li>
+<li>Draw one 3D polygon around the complete region.</li>
+<li>Close the polygon by connecting the final point
+to the first point.</li>
+<li>Assign a unique ID.</li>
+</ol>
+
+<div class="success">
+<b>Important:</b>
+One complete pedestrian crossing = One Crosswalk polygon.
+</div>
+
+<h3>What should you avoid?</h3>
+
+<ul>
+<li>Do not annotate each zebra stripe separately.</li>
+<li>Do not create a separate polygon for each painted block.</li>
+<li>Do not combine different crossings into one polygon.</li>
+<li>Do not create a crossing based only on an assumed pedestrian route.</li>
+</ul>
+
+<p>
+A RoadLine crossing through a Crosswalk remains an
+independent RoadLine object.
+</p>
+
+</section>
+
+<!-- SPEEDBUMP -->
+
+<section class="topic" id="speedbump">
+
+<h2>07. SpeedBump Annotation</h2>
+
+<p>
+A SpeedBump represents the actual physical footprint
+of a raised traffic-calming structure.
+</p>
+
+<h3>What should you annotate?</h3>
+
+<ul>
+<li>Raised speed breakers.</li>
+<li>Painted or unpainted speed bumps.</li>
+<li>Wide or narrow raised structures.</li>
+<li>Continuous speed bumps across multiple lanes.</li>
+<li>Physically separated speed cushions.</li>
+</ul>
+
+<h3>How should you annotate?</h3>
+
+<ol>
+<li>Identify the actual raised structure in the 3D point cloud.</li>
+<li>Find its outer physical boundary.</li>
+<li>Draw a 3D polygon around the complete raised area.</li>
+<li>Close the polygon.</li>
+<li>Assign a unique ID.</li>
+</ol>
+
+<div class="warning">
+Do not annotate only the painted warning stripes.
+The polygon must cover the actual raised structure.
+</div>
+
+<h3>Do not annotate as SpeedBump</h3>
+
+<ul>
+<li>Potholes.</li>
+<li>Pavement patches.</li>
+<li>Drainage features.</li>
+<li>Natural road undulations.</li>
+<li>Painted warning markings without an identifiable raised structure.</li>
+</ul>
+
+<div class="card">
+A continuous speed bump crossing several lanes remains
+one SpeedBump object. Physically disconnected raised
+structures must be separate objects.
+</div>
+
+</section>
+
+<!-- STOPSIGN -->
+
+<section class="topic" id="stopsign">
+
+<h2>08. StopSign Annotation</h2>
+
+<p>
+A StopSign represents a physically present STOP sign.
+</p>
+
+<h3>What should you annotate?</h3>
+
+<ul>
+<li>All identifiable physical STOP signs.</li>
+<li>Signs facing the ego vehicle.</li>
+<li>Signs facing opposite traffic.</li>
+<li>Signs at intersections.</li>
+<li>Signs on different sides of the road.</li>
+</ul>
+
+<h3>How should you annotate?</h3>
+
+<ol>
+<li>Identify the actual STOP sign.</li>
+<li>Locate the centre of the physical sign face.</li>
+<li>Place one 3D point.</li>
+<li>Assign a unique ID.</li>
+</ol>
+
+<div class="success">
+One physical STOP sign = One 3D point.
+</div>
+
+<h3>Important Rules</h3>
+
+<ul>
+<li>Do not place the point on the road.</li>
+<li>Do not place it on a stop line.</li>
+<li>Do not place it at the expected vehicle stopping location.</li>
+<li>Do not duplicate the same sign when viewed from different viewpoints.</li>
+<li>Separate physical STOP sign plates must be annotated independently.</li>
+</ul>
+
+<h3>StopLine relationship</h3>
+
+<p>
+If a corresponding physical stop line exists, the
+StopSign can reference that StopLine using
+<code>stop_line_id</code>.
+</p>
+
+<p>
+If no physical stop line exists, use
+<code>stop_line_id: null</code>.
+</p>
+
+</section>
+
+<!-- STOPLINE -->
+
+<section class="topic" id="stopline">
+
+<h2>09. StopLine Annotation</h2>
+
+<p>
+A StopLine represents a physically visible transverse
+stop or yield pavement marking.
+</p>
+
+<h3>What should you annotate?</h3>
+
+<table>
+<tr><th>Type</th><th>Meaning</th></tr>
+<tr><td>STOP_SIGN</td><td>Visible stop marking associated with a STOP sign.</td></tr>
+<tr><td>TRAFFIC_LIGHT</td><td>Visible stop marking associated with a traffic signal.</td></tr>
+<tr><td>YIELD</td><td>Visible yield marking, including a row of yield triangles.</td></tr>
+</table>
+
+<h3>How should you annotate?</h3>
+
+<ol>
+<li>Identify the physical transverse marking.</li>
+<li>Find the centre of the painted marking.</li>
+<li>Draw a 3D polyline across its actual extent.</li>
+<li>Assign STOP_SIGN, TRAFFIC_LIGHT or YIELD.</li>
+<li>Give the object a unique ID.</li>
+</ol>
+
+<h3>Important scenarios</h3>
+
+<table>
+<tr><th>Scenario</th><th>Annotation</th></tr>
+<tr><td>Stop sign + visible stop bar</td><td>StopSign + StopLine</td></tr>
+<tr><td>Stop sign + no stop bar</td><td>StopSign only</td></tr>
+<tr><td>Traffic light + visible stop bar</td><td>TRAFFIC_LIGHT StopLine</td></tr>
+<tr><td>Traffic light + no stop bar</td><td>No StopLine</td></tr>
+<tr><td>Visible yield triangles</td><td>YIELD StopLine</td></tr>
+<tr><td>Crosswalk only</td><td>Crosswalk only</td></tr>
+</table>
+
+<div class="warning">
+Never create an imaginary StopLine because a vehicle is
+expected to stop at a particular location.
+</div>
+
+<h3>Yield triangles</h3>
+
+<p>
+A row of aligned yield triangles is one YIELD StopLine.
+Place points at the midpoint of each triangle base
+and connect them as one transverse polyline.
+</p>
+
+<h3>What should not be StopLine?</h3>
+
+<ul>
+<li>Pedestrian crossing stripes.</li>
+<li>Painted STOP text.</li>
+<li>Painted YIELD text.</li>
+<li>Road arrows.</li>
+<li>STOP AHEAD symbols.</li>
+<li>Imaginary stopping positions.</li>
+</ul>
+
+</section>
+
+<!-- SEGMENTATION -->
+
+<section class="topic" id="segmentation">
+
+<h2>10. Object Segmentation</h2>
+
+<p>
+Segmentation means deciding where one annotation object
+starts, ends or needs to be separated into multiple objects.
+</p>
+
+<h3>When should you create a new object?</h3>
+
+<ul>
+<li>When the physical feature begins or ends.</li>
+<li>When the object type changes.</li>
+<li>When RoadLine type changes.</li>
+<li>When RoadLine colour changes.</li>
+<li>When RoadEdge type changes.</li>
+<li>When one physical feature splits into multiple features.</li>
+<li>When a genuine physical discontinuity exists.</li>
+</ul>
+
+<h3>Examples</h3>
+
+<div class="card">
+<b>Example 1:</b>
+<br>
+DASHED RoadLine changes to SOLID RoadLine.
+<br>
+Create two separate RoadLine objects.
+</div>
+
+<div class="card">
+<b>Example 2:</b>
+<br>
+WHITE SOLID changes to YELLOW SOLID.
+<br>
+Create two separate RoadLine objects.
+</div>
+
+<div class="card">
+<b>Example 3:</b>
+<br>
+CURB changes to PAVEMENT_EDGE.
+<br>
+Create two separate RoadEdge objects.
+</div>
+
+<div class="success">
+Small paint damage, minor observation gaps and local
+surface irregularities do not automatically require
+new object IDs when the physical feature remains continuous.
+</div>
+
+</section>
+
+<!-- MISTAKES -->
+
+<section class="topic" id="mistakes">
+
+<h2>11. Common Annotation Mistakes</h2>
+
+<table>
+<tr><th>Mistake</th><th>Correct approach</th></tr>
+
+<tr>
+<td>Creating one object for double lines.</td>
+<td>Annotate each physical line separately.</td>
+</tr>
+
+<tr>
+<td>Annotating every dash separately.</td>
+<td>One complete dashed sequence = One RoadLine.</td>
+</tr>
+
+<tr>
+<td>Drawing RoadEdge through the median centre.</td>
+<td>Annotate both road-facing median boundaries.</td>
+</tr>
+
+<tr>
+<td>Annotating every zebra stripe separately.</td>
+<td>One complete Crosswalk polygon.</td>
+</tr>
+
+<tr>
+<td>Drawing a polygon around painted speed-bump stripes only.</td>
+<td>Follow the actual raised structure.</td>
+</tr>
+
+<tr>
+<td>Placing StopSign point on the road.</td>
+<td>Place it at the centre of the sign face.</td>
+</tr>
+
+<tr>
+<td>Creating StopLine without physical marking.</td>
+<td>Annotate only visible or reliably recoverable markings.</td>
+</tr>
+
+<tr>
+<td>Using one ID for different physical objects.</td>
+<td>Every object needs a unique ID.</td>
+</tr>
+
+<tr>
+<td>Extending lines based on assumptions.</td>
+<td>Follow actual observable geometry.</td>
+</tr>
+</table>
+
+</section>
+
+<!-- OUTPUT FORMAT -->
+
+<section class="topic" id="format">
+
+<h2>12. Annotation Output Format</h2>
+
+<p>
+The PDF specifies that each annotation file contains
+a single list of map features under
+<code>map_features</code>.
+</p>
+
+<h3>Map Feature Structure</h3>
+
+<pre>
+{
+  "map_features": [
+    {
+      "id": 201,
+      "road_line": {
+        "line_type": "SOLID",
+        "line_color": "WHITE",
+        "polyline": [
+          [10.25, 2.10, 0.03],
+          [15.40, 2.15, 0.04]
+        ]
+      }
+    }
+  ]
+}
+</pre>
+
+<h3>Object Fields</h3>
+
+<table>
+<tr><th>Object</th><th>Geometry field</th><th>Attributes</th></tr>
+
+<tr>
+<td>RoadLine</td>
+<td>polyline</td>
+<td>line_type, line_color</td>
+</tr>
+
+<tr>
+<td>RoadEdge</td>
+<td>polyline</td>
+<td>road_edge_type</td>
+</tr>
+
+<tr>
+<td>Crosswalk</td>
+<td>polygon</td>
+<td>None specified</td>
+</tr>
+
+<tr>
+<td>SpeedBump</td>
+<td>polygon</td>
+<td>None specified</td>
+</tr>
+
+<tr>
+<td>StopSign</td>
+<td>position</td>
+<td>stop_line_id</td>
+</tr>
+
+<tr>
+<td>StopLine</td>
+<td>polyline</td>
+<td>stop_line_type</td>
+</tr>
+</table>
+
+<div class="warning">
+Every map feature must contain exactly one unique ID
+and exactly one supported object payload.
+</div>
+
+</section>
+
+<!-- CHECKLIST -->
+
+<section class="topic" id="checklist">
+
+<h2>13. Final Annotation Checklist</h2>
+
+<p>Use this checklist before submitting a task.</p>
+
+<div id="checks">
+
+<label><input type="checkbox"> Checked the complete stitched 3D point cloud.</label><br><br>
+
+<label><input type="checkbox"> Annotated supported RoadLines.</label><br><br>
+
+<label><input type="checkbox"> Annotated supported RoadEdges.</label><br><br>
+
+<label><input type="checkbox"> Annotated all identifiable Crosswalks.</label><br><br>
+
+<label><input type="checkbox"> Annotated all identifiable SpeedBumps.</label><br><br>
+
+<label><input type="checkbox"> Annotated all identifiable StopSigns.</label><br><br>
+
+<label><input type="checkbox"> Annotated supported physical StopLines.</label><br><br>
+
+<label><input type="checkbox"> Used correct geometry for each object.</label><br><br>
+
+<label><input type="checkbox"> Assigned correct attributes.</label><br><br>
+
+<label><input type="checkbox"> Checked unique IDs.</label><br><br>
+
+<label><input type="checkbox"> Checked polygon closure.</label><br><br>
+
+<label><input type="checkbox"> Checked object segmentation.</label><br><br>
+
+<label><input type="checkbox"> Removed imaginary or unsupported geometry.</label>
+
+</div>
+
+<div class="card">
+<b>Note:</b> These checkboxes are a personal review
+checklist, not an official submission workflow from the PDF.
+</div>
+
+</section>
+
+<!-- SOFTWARE -->
+
+<section class="topic" id="software">
+
+<h2>14. Annotation Software</h2>
+
+<div class="warning">
+<b>Important:</b>
+The uploaded PDF does not specify the name of the
+annotation software or its user interface.
+</div>
+
+<h3>What the PDF confirms</h3>
+
+<ul>
+<li>Input: Stitched 3D LiDAR point cloud.</li>
+<li>Reference: Complete accumulated point cloud.</li>
+<li>Geometry: 3D Polyline, 3D Polygon and 3D Point.</li>
+<li>Output: Map features with unique IDs and attributes.</li>
+<li>Coordinates: X, Y and Z in metres.</li>
+</ul>
+
+<h3>What needs confirmation from your project team?</h3>
+
+<ul>
+<li>Which annotation software is assigned?</li>
+<li>Where can you select the object category?</li>
+<li>How are 3D polylines and polygons created?</li>
+<li>How are attributes and feature IDs assigned?</li>
+<li>How is the final annotation exported?</li>
+</ul>
+
+<div class="success">
+Once the actual annotation software is identified,
+its buttons and workflow can be mapped to these
+PDF annotation requirements.
+</div>
+
+</section>
+
+<div class="next">
+<button onclick="changeTopic(-1)">← Previous</button>
+<button onclick="changeTopic(1)">Next Topic →</button>
+</div>
+
+</main>
+</div>
+</div>
+
+<footer>
+E2E Map Annotation Training Guide | Based on Guidelines V1
+</footer>
+
+<script>
+
+const buttons = [...document.querySelectorAll(".topic-btn")];
+const topics = [...document.querySelectorAll(".topic")];
+
+let current = 0;
+
+function showTopic(index) {
+    if (index < 0 || index >= topics.length) return;
+
+    current = index;
+
+    topics.forEach((topic, i) => {
+        topic.classList.toggle("active", i === index);
+    });
+
+    buttons.forEach((button, i) => {
+        button.classList.toggle("active", i === index);
+    });
+
+    window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+buttons.forEach((button, index) => {
+    button.addEventListener("click", () => {
+        showTopic(index);
+    });
+});
+
+function changeTopic(direction) {
+    showTopic(current + direction);
+}
+
+document.getElementById("search").addEventListener("input", function() {
+    const query = this.value.toLowerCase().trim();
+
+    buttons.forEach((button, index) => {
+        const content = topics[index].innerText.toLowerCase();
+        const title = button.innerText.toLowerCase();
+
+        button.style.display =
+            !query || content.includes(query) || title.includes(query)
+            ? "block"
+            : "none";
+    });
+});
+
+</script>
+
+</body>
+</html>
